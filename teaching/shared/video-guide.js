@@ -103,7 +103,7 @@ function initializeSpectrum(demo, parameters) {
     document.getElementById('spectrum-visibility').textContent = state.visibility.toFixed(3);
     document.getElementById('spectrum-length').textContent = `${state.coherenceLengthUm.toFixed(2)} μm`;
     document.getElementById('spectrum-rough').textContent = `${state.roughLengthUm.toFixed(2)} μm`;
-    document.getElementById('spectrum-convention').textContent = t('Frequency FWHM: {width} THz. Here ℓe is the positive delay-path value where |g⁽¹⁾| = 1/e; it is not the full width of the envelope.', {width: state.frequencyFwhmTHz.toFixed(2)});
+    document.getElementById('spectrum-fwhm').textContent = state.frequencyFwhmTHz.toFixed(2) + ' THz';
     const spectrum = axes(spectrumCanvas, [-70, 70], [0, 1.05], [-70, 0, 70], [0, 0.5, 1]);
     if (spectrum) {
       spectrum.curve(x => spectralPower(x, widthNm), '#135b60', 2.5);

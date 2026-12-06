@@ -5,7 +5,7 @@ import json
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED = {".html", ".css", ".js", ".json", ".md", ".ipynb", ".png", ".svg", ".ttf", ".txt", ".zip"}
+ALLOWED = {".html", ".css", ".js", ".json", ".md", ".ipynb", ".png", ".svg", ".ttf", ".woff2", ".txt", ".zip"}
 SKIP = {".qa", "node_modules", "test-results", "tests", "tools", "__pycache__"}
 
 

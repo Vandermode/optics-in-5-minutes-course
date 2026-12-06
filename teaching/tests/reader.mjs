@@ -39,8 +39,14 @@ try {
         const original = await response.text();
         const preserved = await page.evaluate(html => {
           const before = new DOMParser().parseFromString(html, 'text/html');
+          function authoredText(section) {
+            const copy = section.cloneNode(true);
+            // Live control mirrors are populated from the main experiment.
+            copy.querySelectorAll('.eq-inline-slider, [data-lab-readout]').forEach(el => el.remove());
+            return copy.textContent;
+          }
           return ['overview', 'motivation', 'preparation', 'idea', 'explain', 'sources'].every(id =>
-            before.getElementById(id).textContent === document.getElementById(id).textContent);
+            authoredText(before.getElementById(id)) === authoredText(document.getElementById(id)));
         }, original);
         assert.ok(preserved, label + ' prose preserved');
       }
@@ -99,7 +105,14 @@ try {
         const formulaId = used.find(key => terms[key].formula);
         const formulaTrigger = page.locator(`.glossary-term[data-term="${formulaId}"]`).first();
         await formulaTrigger.click();
-        assert.equal(await panel.locator('#term-formula').textContent(), terms[formulaId].formula);
+        const template = page.locator('#formula-' + formulaId);
+        if (await template.count()) {
+          const expected = await template.evaluate(el => [...el.content.querySelectorAll('annotation')].map(a => a.textContent));
+          assert.ok(expected.length, label + ' typeset glossary entry');
+          assert.deepEqual(await panel.locator('#term-formula math annotation').allTextContents(), expected);
+        } else {
+          assert.equal(await panel.locator('#term-formula').textContent(), terms[formulaId].formula);
+        }
         assert.equal(await panel.locator('.term-math').isVisible(), true);
         await panel.evaluate(el => { el.scrollTop = el.scrollHeight; });
         const plainId = used.find(key => !terms[key].formula);

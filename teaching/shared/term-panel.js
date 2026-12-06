@@ -131,7 +131,8 @@ export function initializeTermPanel({main, episode = null, onOpen = () => {}, mo
     panel.querySelector('.term-chapter-context').hidden = !contexts[id];
     panel.querySelector('#term-context').textContent = t(contexts[id] || '');
     panel.querySelector('.term-math').hidden = !entry.formula;
-    panel.querySelector('#term-formula').textContent = t(entry.formula);
+    const formula = document.getElementById('formula-' + id);
+    panel.querySelector('#term-formula').replaceChildren(formula ? formula.content.cloneNode(true) : t(entry.formula));
     panel.querySelector('#term-notation').textContent = t(entry.notation);
     fillConnections(id);
     onOpen();

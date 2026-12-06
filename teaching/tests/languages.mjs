@@ -25,8 +25,17 @@ const errors = [], results = [];
 async function context(options = {}) {
   const ctx = await browser.newContext({reducedMotion: 'reduce', ...options});
   ctx.setDefaultTimeout(30000);
+  // Use the real responses across locale redirects, as in the term-network tests.
+  await ctx.route(base + '**', async route => {
+    const response = await route.fetch({maxRetries: 2});
+    await route.fulfill({response});
+  });
   await ctx.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({status: 200, body: ''}));
   return ctx;
+}
+async function closeContext(ctx) {
+  await ctx.unrouteAll({behavior: 'wait'});
+  await ctx.close();
 }
 async function ready(page, episode, language) {
   await page.waitForFunction(lang => document.documentElement.lang === lang, language === 'zh' ? 'zh-CN' : 'en');
@@ -87,7 +96,7 @@ try {
         assert.ok(await page.evaluate(html => {
           const original = new DOMParser().parseFromString(html, 'text/html');
           const text = (doc, selector) => [...doc.querySelectorAll(selector)].map(node => node.textContent);
-          return JSON.stringify(text(original, '.equation, .inline-equation, pre, code')) === JSON.stringify(text(document, '.equation, .inline-equation, pre, code'))
+          return JSON.stringify(text(original, '.equation, .inline-equation, .math-lines, pre, code')) === JSON.stringify(text(document, '.equation, .inline-equation, .math-lines, pre, code'))
             && original.getElementById('lesson-config')?.textContent === document.getElementById('lesson-config')?.textContent;
         }, english), label + ' equations, code, and model configuration preserved');
         for (const preset of await page.locator('[data-preset]').all()) {
@@ -115,7 +124,7 @@ try {
         await page.locator('#frequency').evaluate(el => { el.value = 0.7; el.dispatchEvent(new Event('input', {bubbles: true})); });
       }
       const selected = await page.locator('#lab input[type="range"], #lab select').evaluateAll(inputs =>
-        Object.fromEntries(inputs.map(input => [input.id, input.value])));
+        Object.fromEntries(inputs.map(input => [input.dataset.controlSource || input.id, input.value])));
       if (width < 1200) await page.locator('#chapter-toggle').click();
       await page.locator('.chapter-sections a[href="#lab"]').click();
       await page.waitForFunction(() => document.querySelector('.chapter-sections a[aria-current]')?.hash === '#lab');
@@ -160,7 +169,7 @@ try {
       results.push({episode: entry.id, width, language_switch: 'passed', parameters: 'preserved', glossary: 'translated', quiz: 'translated', layout: 'passed'});
       console.log('PASS bilingual ' + label);
     }
-    await ctx.close();
+    await closeContext(ctx);
   }
 
   const noScript = await context({javaScriptEnabled: false, viewport: {width: 320, height: 900}});
@@ -173,7 +182,7 @@ try {
     await fallback.locator('header [data-language="en"]').click();
     assert.equal(await fallback.locator('html').getAttribute('lang'), 'en', 'Language links work without JavaScript');
   }
-  await noScript.close();
+  await closeContext(noScript);
 
   const blockedStorage = await context({viewport: {width: 390, height: 900}});
   await blockedStorage.addInitScript(() => {
@@ -187,7 +196,7 @@ try {
   await ready(privatePage, null, 'zh');
   await privatePage.locator('.course-card').first().click();
   await ready(privatePage, 'E01', 'zh');
-  await blockedStorage.close();
+  await closeContext(blockedStorage);
   assert.deepEqual(errors, [], 'Bilingual browser errors');
   fs.writeFileSync(new URL('report.json', out), JSON.stringify({tested_url: base, results, default_language: 'English', no_javascript: 'passed', blocked_storage: 'passed', external_video_playback: 'not covered; iframe isolated', errors}, null, 2) + '\n');
 } finally { await browser.close(); }

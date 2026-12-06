@@ -48,8 +48,8 @@ From the repository root:
 ```bash
 python -m venv .course-venv
 .course-venv/bin/pip install -r teaching/requirements-dev.txt
-.course-venv/bin/python teaching/tools/build_course.py
 npm ci --prefix teaching
+.course-venv/bin/python teaching/tools/build_course.py
 .course-venv/bin/python teaching/tools/build_references.py
 npm test --prefix teaching
 .course-venv/bin/python teaching/tools/validate_notebooks.py
@@ -78,6 +78,14 @@ Term destinations use `?term=<id>` alongside the selected concept and a normal s
 `tools/export_course.py <destination>` packages the complete static course, notebook downloads, and figures without development environments or tests. The manual Pages workflow publishes that package only when dispatched. CI independently runs numerical checks, all notebooks, and browser tests; a push does not trigger Pages publication.
 
 `shared/search-index.js` searches the same 94 terms, reviewed Chinese translations, aliases, and keyword bindings used by the explanations. Exact names rank ahead of partial matches and core-concept matches; case, full-width Latin text, spaces, and punctuation are normalized. `shared/concept-search.js` adds the search interface and its URL, keyboard, and Chinese-input handling. `tests/check-search.mjs` checks every authored name, alias, and episode keyword; `tests/concept-search.mjs` checks both page languages, all ten chapter maps, explanation and episode routes, input composition, focus, history, language retention, new-tab behavior, and narrow layouts. Without JavaScript, the static concept map and its episode links remain available.
+
+## Lesson mathematics
+
+E04 is the bilingual reference lesson. Set `typeset_math=True` for a lesson in `tools/curriculum.py` to enable the components. Author inline TeX between \\( and \\) and display rows with `display()`. The helpers in `tools/course_math.py` build annotated equations, symbol disclosures and stepped derivations. Keep the TeX and symbol meanings consistent between languages. Use separate rows at natural algebraic breaks so a phone can display each step at reading size.
+
+Group the algebraic factors of a complex expression with `annotated()` and `part()`. Each factor has a brace, a visible bilingual caption and a selectable physical explanation. An optional control ID binds the factor to a real experiment parameter. E04 includes editable examples for beam interference, spectral lines, angular extent, independent speckle patterns and coherent modes. The static page includes the explanations and the values for the initial example.
+
+The course build uses the pinned KaTeX package to write HTML and MathML into each opted-in lesson and bundles the stylesheet and fonts locally. Static readers see all the derivation steps. For interactive equations, return intermediate values with the model's computed plot and update the readout from that result. E04 uses the same interference term for the curve, centre marker and numeric substitution.
 
 ## Public interfaces and compatibility
 

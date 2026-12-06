@@ -1,5 +1,8 @@
 """Authored lesson content and experiment controls; build_course.py renders it."""
 
+from e04_math import intro as coherence_intro, theory as coherence_theory
+
+
 def slider(id, label, low, high, step, unit="", digits=0, help=""):
     return dict(id=id, label=label, type="range", min=low, max=high, step=step,
                 unit=unit, digits=digits, help=help)
@@ -96,7 +99,7 @@ dict(id="E02", slug="e02-lens-fourier", title="Why a lens computes a Fourier tra
                 ("Compare three masks","Save unfiltered, low-pass, and central-stop images with the same intensity scale.","The mask acts on the complex field spectrum. Squaring after filtering makes coherent image formation nonlinear in input intensity."),
                 ("Make phase visible","Compare a weak phase object before and after a central π/2 phase shift.","The small scattered field interferes differently with the rotated background. Finite disk size and strong phase shifts limit the weak-object interpretation.")],
      refs=[("MIT OpenCourseWare · Spatial filtering and lens transforms","https://ocw.mit.edu/courses/2-71-optics-spring-2009/resources/lecture-18-spatial-filtering-lens-transfer-functions-transforms/"),PROP,FFT]),
-dict(id="E04",slug="e04-coherence",title="Coherence and what a camera averages",
+dict(id="E04",slug="e04-coherence", typeset_math=True, title="Coherence and what a camera averages",
      headline="Fields always add.<br><em>What survives the exposure?</em>",
      deck="Connect interference, source bandwidth, source size, and speckle through one measurement: the time-averaged squared field.",
      prerequisites=["E01","E03"],goals=["Explain intensity addition as a consequence of averaged cross terms.",
@@ -112,23 +115,11 @@ dict(id="E04",slug="e04-coherence",title="Coherence and what a camera averages",
               preset("An extended source",angle=18,baseline=30),preset("Smooth independent speckle",patterns=32),
               preset("Repeat one pattern",patterns=32,realizations="same")],
      prediction="A rough wall has random phase delays at different positions. Does that guarantee a smooth camera image? Decide whether those phases must also change during the exposure.",
-     intro="""<p>Two electric fields superpose whether they are coherent or not. What changes is the detector’s average. For two scalar fields with the same polarization, expanding their squared sum exposes the term responsible for interference.</p>
-<div class="equation">I = ⟨|U₁ + U₂|²⟩ = I₁ + I₂ + 2 Re⟨U₁U₂*⟩</div>
-<p>The brackets describe the variations sampled by the measurement. A relative phase that remains stable can leave a nonzero cross term. Phases that explore a full circle uniformly make that term vanish. Partial averaging gives intermediate contrast. The physical rule remains field superposition; adding intensities is the result of zero cross correlation.</p>
-<p>Normalize the correlation as γ = ⟨U₁U₂*⟩/√(I₁I₂). Its magnitude lies between zero and one. Fringe visibility is V = (Imax − Imin)/(Imax + Imin). For the scalar model here, V = 2√(I₁I₂)|γ|/(I₁+I₂). Only equally bright, polarization-matched beams give V = |γ|. Poor contrast alone is therefore not enough to diagnose low coherence.</p>
-<p>The controls describe several independent averages in a deliberately separable toy model. Phase jitter changes the relative phase during an exposure. Bandwidth and delay compare a wave with a delayed copy. Angular source width averages shifted fringe patterns. The speckle panel is a separate experiment showing which patterns were actually averaged.</p>""",
+     intro=coherence_intro(),
      steps=["Set all coherence-reducing controls to zero. Reduce the second beam’s brightness: visibility falls even though the relative phase is stable.",
             "Restore equal beams. Vary bandwidth at nonzero delay, then vary source width at fixed bandwidth. Identify which experimental filter would reverse each change.",
             "Average 32 independent speckle patterns, then repeat one fixed pattern 32 times. Explain the difference using the detector average rather than the word random alone."],
-     theory="""<h2>Two kinds of selection, two kinds of correlation.</h2>
-<p>Temporal coherence compares field samples separated in time. In a stationary source, different frequencies contribute different phase rotations when one interferometer arm is delayed by τ. The normalized field correlation is the Fourier transform of the power spectrum. For a Gaussian frequency distribution of standard deviation σν, its magnitude is exp[−(2πσντ)²/2]. A spectral filter narrows that distribution and lengthens the delay range over which interference survives.</p>
-<p>Spatial coherence compares field samples at different positions. Each source point can illuminate both slits and interfere with itself. Independent source points contribute intensities to the camera. Their illumination angles shift the fringes, so an extended source averages shifted copies. For the small-angle, uniform angular strip used here, γ = sinc(Θd/λ), where Θ is its full angular width and sinc(x) = sin(πx)/(πx).</p>
-<p>A pinhole selects angles and usually discards flux; it does not narrow the optical spectrum. A spectral filter selects frequencies; it does not automatically make an extended source spatially coherent. The negative lobes of sinc shift the fringes by π. They are not negative intensities, and the first zero is not a permanent hard cutoff.</p>
-<h3>Why random phase can make visible speckle.</h3>
-<p>A stationary rough surface imposes irregular spatial phases. Under stable coherent illumination, those contributions still interfere consistently during an exposure, producing fixed bright and dark grains. Spatial randomness alone does not wash them out. Contrast decreases when the measurement combines different sufficiently independent patterns, polarizations, wavelengths, or unresolved grains.</p>
-<p>For resolved, fully developed, single-polarization speckle, contrast C = σI/⟨I⟩ is approximately one. Averaging N independent equal-weight patterns gives C ≈ 1/√N. Repeating one pattern provides no such benefit. A finite image and correlated samples make a measured contrast fluctuate around that ideal prediction.</p>
-<h3>One matrix carries all pairwise information.</h3>
-<p>Mutual intensity is Jᵢⱼ = ⟨UᵢUⱼ*⟩. Its diagonal is intensity, but its off-diagonal correlations affect what happens after propagation. J is Hermitian and positive semidefinite. Its eigenvectors are coherent modes and its nonnegative eigenvalues are their powers. Propagate each mode through the same linear field operator and sum its weighted intensity. The notebook checks this against direct independent-source averaging and shows how to measure truncation error.</p>""",
+     theory=coherence_theory(),
      extension="Build a mutual-intensity matrix from independent source angles, diagonalize it, and compare full and truncated coherent-mode propagation.",
      limits="Stationary scalar, same-polarization fields; small-angle uniform angular source; Gaussian frequency spectrum. The product of temporal, spatial, and jitter correlations assumes separable independent effects. Speckle uses circular complex Gaussian fields filtered by a finite pupil.",
      quiz=[question("The same stationary speckle pattern is added 64 times. Its normalized contrast…",["Falls by eight","Stays the same","Must become zero"],1,"A repeated realization has perfectly correlated intensities. The independent-pattern averaging rule does not apply."),

@@ -1,4 +1,5 @@
 """Render video reasoning guides and collect their paired translations."""
+from e04_equations import spectrum_probe
 import html
 import re
 from video_logic_data import GUIDES, tr
@@ -30,6 +31,8 @@ UI = [
     tr("Fringe visibility at ΔL", "所选 ΔL 处的条纹可见度"),
     tr("1/e coherence length ℓe", "1/e 相干长度 ℓe"),
     tr("Rough scale λ₀²/Δλ", "粗略尺度 λ₀²/Δλ"),
+    tr("Frequency FWHM", "频率半高全宽"),
+    tr("The envelope reaches 1/e at the positive path difference marked by the coherence length.", "相干长度取包络降到 1/e 时的正光程差。"),
     tr("Frequency FWHM: {width} THz. Here ℓe is the positive delay-path value where |g⁽¹⁾| = 1/e; it is not the full width of the envelope.", "频率半高全宽：{width} THz。这里 ℓe 是 |g⁽¹⁾| = 1/e 时的正光程差，不是包络的全宽。"),
     tr("Static example: at 550 nm with Δλ ≈ 30 nm, the rough scale is 10.08 μm and the Gaussian 1/e length is 5.34 μm. At ΔL = 5 μm, visibility is about 0.417. Enable JavaScript to change the two controls.", "静态例子：550 nm、Δλ ≈ 30 nm 时，粗略尺度为 10.08 μm，高斯 1/e 长度为 5.34 μm。在 ΔL = 5 μm 处，可见度约为 0.417。启用 JavaScript 后可调整两个控件。"),
 ]
@@ -84,6 +87,7 @@ def coherence_demo():
 <p>Keep the path difference fixed and widen the spectrum. Then narrow the spectrum and move the path difference: watch how quickly visibility falls.</p>
 <p class="coherence-fallback">Static example: at 550 nm with Δλ ≈ 30 nm, the rough scale is 10.08 μm and the Gaussian 1/e length is 5.34 μm. At ΔL = 5 μm, visibility is about 0.417. Enable JavaScript to change the two controls.</p>
 <div class="coherence-interactive" hidden>
+''' + spectrum_probe() + '''
 <div class="coherence-controls">
 <div><label for="spectrum-width">Spectral width Δλ (FWHM, approximate)</label><output for="spectrum-width" id="spectrum-width-value"></output><input id="spectrum-width" type="range" min="3" max="45" step="1" value="30"></div>
 <div><label for="spectrum-path">Optical path difference ΔL</label><output for="spectrum-path" id="spectrum-path-value"></output><input id="spectrum-path" type="range" min="0" max="12" step="0.1" value="5"></div>
@@ -96,7 +100,7 @@ def coherence_demo():
 <div><dt>Fringe visibility at ΔL</dt><dd id="spectrum-visibility"></dd></div>
 <div><dt>1/e coherence length ℓe</dt><dd id="spectrum-length"></dd></div>
 <div><dt>Rough scale λ₀²/Δλ</dt><dd id="spectrum-rough"></dd></div>
-</dl><p class="coherence-convention" id="spectrum-convention"></p>
+</dl><p class="coherence-convention" id="spectrum-convention"><span>Frequency FWHM</span> · <span id="spectrum-fwhm"></span>. <span>The envelope reaches 1/e at the positive path difference marked by the coherence length.</span></p>
 </div></div>'''
 
 
@@ -120,7 +124,9 @@ def video_logic_html(episode, video_id):
     for b in guide["bridges"]:
         blocks = []
         for block in b["blocks"]:
-            if block["kind"] == "equation":
+            if block["kind"] == "math":
+                blocks.append(block["html"])
+            elif block["kind"] == "equation":
                 blocks.append('<div class="equation">' + '<br>'.join(esc(line) for line in block["text"].splitlines()) + '</div>')
             else:
                 blocks.append(f'<p>{esc(block["text"]["en"])}</p>')

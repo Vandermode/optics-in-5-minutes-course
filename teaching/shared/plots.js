@@ -45,6 +45,12 @@ export function draw(canvas,p) {
   c.save();c.translate(16,box.y+box.h/2);c.rotate(-Math.PI/2);c.fillText(t(p.yLabel||''),0,0);c.restore();
   c.save();c.beginPath();c.rect(box.x,box.y,box.w,box.h);c.clip();
   for(const s of p.series){c.strokeStyle=s.color||'#267d85';c.lineWidth=2;c.setLineDash(s.dash?[5,4]:[]);c.beginPath();let started=false;s.x.forEach((x,i)=>{if(!Number.isFinite(s.y[i])){started=false;return;}if(started)c.lineTo(X(x),Y(s.y[i]));else{c.moveTo(X(x),Y(s.y[i]));started=true;}});c.stroke();}
+  if (p.point) {
+    c.beginPath();
+    c.arc(X(p.point.x), Y(p.point.y), 4, 0, 2 * Math.PI);
+    c.fillStyle = '#135b60';
+    c.fill();
+  }
   c.restore();c.setLineDash([]);
 }
 export function renderPlots(container,result) {

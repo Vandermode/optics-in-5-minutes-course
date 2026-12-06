@@ -11,6 +11,7 @@ from motivation import motivation_html, motivation_markdown, refresh_motivation_
 from localization import build_languages
 from knowledge import knowledge_map_html, episode_concepts_html, write_knowledge_data
 from video_logic import video_logic_html
+from e04_math import live_equation, glossary_templates
 
 ROOT = Path(__file__).resolve().parents[1]
 VIDEOS = json.loads((ROOT / "videos.json").read_text())
@@ -92,14 +93,20 @@ def page(m):
         quiz+=f'<fieldset><legend>{i+1}. {esc(q["prompt"])}</legend>{options}<p id="feedback-{i}" class="feedback" aria-live="polite"></p></fieldset>'
     tasks="".join(f'<li><strong>{esc(title)}.</strong> {esc(task)}</li>' for title,task,answer in m["exercises"])
     answers="".join(f'<h3>{esc(title)}</h3><p>{esc(answer)}</p>' for title,task,answer in m["exercises"])
-    config=json.dumps(m,ensure_ascii=False).replace("</","<\\/")
+    has_math = m.get("typeset_math", False)
+    math_assets = ('<link rel="stylesheet" href="../shared/katex/katex.min.css"><link rel="stylesheet" href="../shared/course-math.css">'
+                   '<script type="module" src="../shared/course-math.js"></script>' if has_math else "")
+    if m["id"] == "E04":
+        math_assets += '<script type="module" src="./equation-experiments.js"></script>'
+    client_config = {k:v for k,v in m.items() if k not in {"intro","theory","typeset_math"}} if has_math else m
+    config=json.dumps(client_config,ensure_ascii=False).replace("</","<\\/")
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{esc(m["deck"])}"><meta name="theme-color" content="#f5f3ed">
 <title>{m["id"]} · {esc(m["title"])} · Optics in 5 Minutes</title>
 <link rel="icon" href="../e03-diffraction/assets/favicon.svg"><link rel="stylesheet" href="../shared/course.css"><link rel="stylesheet" href="../shared/preparation.css"><link rel="stylesheet" href="../shared/motivation.css"><link rel="stylesheet" href="../shared/reader.css"><link rel="stylesheet" href="../shared/knowledge.css">
 <link rel="stylesheet" href="../shared/video-guide.css"><script type="module" src="../shared/video-guide.js"></script>
-<script type="module" src="../shared/lesson.js"></script><script type="module" src="../shared/reader.js"></script><script type="module" src="../shared/knowledge.js"></script></head><body data-episode="{m['id']}">
+{math_assets}<script type="module" src="../shared/lesson.js"></script><script type="module" src="../shared/reader.js"></script><script type="module" src="../shared/knowledge.js"></script></head><body data-episode="{m['id']}">
 <a class="skip" href="#main">Skip to lesson</a><div class="shell">
 <header class="topbar"><a class="brand" href="../">OPTICS<span>IN 5 MINUTES</span></a>
 <nav aria-label="Lesson navigation"><a href="../">All episodes</a><a href="#knowledge-map">Concept map</a><a href="#idea">The idea</a><a href="#lab">Experiment</a><a href="#notebook">Notebook ↗</a></nav></header>
@@ -118,7 +125,7 @@ def page(m):
 <div class="lab-layout"><aside class="controls" aria-label="Experiment controls">{"".join(control(c,m["defaults"]) for c in m["controls"])}
 <div class="control-buttons"><button id="run" class="button" type="button">Run</button><button id="cancel" class="button secondary" type="button" disabled>Stop</button><button id="reset" class="button secondary" type="button">Reset</button><button id="copy-link" class="button secondary" type="button">Copy experiment</button></div>
 <p id="status" class="status" role="status">Preparing calculation…</p><p id="share-status" class="status" role="status"></p></aside>
-<div class="visuals"><div id="plots" class="plots"></div><div id="metrics" class="metrics" aria-live="polite"></div><p id="run-note" class="run-note"></p>
+<div class="visuals">{live_equation() if m["id"] == "E04" else ""}<div id="plots" class="plots"></div><div id="metrics" class="metrics" aria-live="polite"></div><p id="run-note" class="run-note"></p>
 <div class="presets" aria-label="Example experiments">{presets}<button type="button" id="download-plot">Save first plot PNG ↓</button></div><a id="plot-download" hidden>Download generated PNG ↓</a></div></div>
 <p class="model-note"><strong>Model:</strong> {esc(m["limits"])}</p>
 <div class="reading" style="margin-top:35px"><div class="section-label">A GUIDED EXPERIMENT</div><div><ol>{steps}</ol></div></div></section>
@@ -137,7 +144,7 @@ def page(m):
 <ul class="resource-list">{links(m["refs"])}<li><a href="{PUBLIC}/tree/main/teaching/{m["slug"]}" target="_blank" rel="noopener">Lesson and notebook source ↗</a></li></ul>
 <p class="meta">Calculations and concept checks run locally in your browser. Quiz answers are not uploaded or stored.</p></div></section>
 {knowledge_map_html(CATALOG, m["id"])}</main><footer>OPTICS IN 5 MINUTES · {m["id"]} / {esc(m["title"]).upper()} · <a href="#main">Back to top ↑</a></footer></div>
-<script id="lesson-config" type="application/json">{config}</script></body></html>'''
+{glossary_templates() if m["id"] == "E04" else ""}<script id="lesson-config" type="application/json">{config}</script></body></html>'''
 
 def build_notebook(m):
     path=ROOT/m["slug"]/"lab.py"
