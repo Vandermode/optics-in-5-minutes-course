@@ -1,32 +1,3 @@
-for (const derivation of document.querySelectorAll('.math-derivation')) {
-  const panels = [...derivation.querySelector('ol').children];
-  const nav = derivation.querySelector('.math-navigation');
-  const back = nav.querySelector('[data-back]');
-  const next = nav.querySelector('[data-next]');
-  const key = derivation.id;
-  let active = 0;
-  function show(index) {
-    active = Math.max(0, Math.min(panels.length - 1, index));
-    panels.forEach((panel, i) => { panel.hidden = i !== active; });
-    back.disabled = active === 0;
-    next.disabled = active === panels.length - 1;
-    nav.querySelector('output').textContent = (active + 1) + ' / ' + panels.length + ' · ' + panels[active].querySelector('h4').textContent;
-  }
-  back.addEventListener('click', () => { show(active - 1); if (back.disabled) next.focus(); });
-  next.addEventListener('click', () => { show(active + 1); if (next.disabled) back.focus(); });
-  const initial = Number(new URL(location.href).searchParams.get(key));
-  show(Number.isInteger(initial) ? initial : 0);
-  function revealFragment() {
-    const target = document.getElementById(location.hash.slice(1));
-    const index = target ? panels.findIndex(panel => panel.contains(target)) : -1;
-    if (index >= 0) show(index);
-  }
-  revealFragment();
-  addEventListener('hashchange', revealFragment);
-  nav.hidden = false;
-  addEventListener('course:language-change', ({detail}) => { detail.url.searchParams.set(key, active); });
-}
-
 // Native disclosure handles touch and keyboard. A mouse can preview a symbol
 // without pinning it; a click keeps the definition open when the pointer leaves.
 for (const item of document.querySelectorAll('.math-symbol')) {

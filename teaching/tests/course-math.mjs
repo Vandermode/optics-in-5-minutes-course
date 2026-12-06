@@ -28,15 +28,14 @@ try {
     assert.ok(await symbol.locator('p').isHidden());
 
     const steps = page.locator('#spectrum-steps');
-    const next = steps.locator('[data-next]');
-    for (let n = 1; n <= 4; n++) {
-      assert.equal(await steps.locator('li:visible').count(), 1);
-      assert.ok((await steps.locator('.math-navigation output').innerText()).startsWith(n + ' / 4'));
-      if (n < 4) await next.click();
-    }
-    assert.ok(await next.isDisabled());
-    await steps.locator('[data-back]').click();
-    assert.ok(await steps.locator('li').nth(2).isVisible());
+    assert.deepEqual(await steps.locator(':scope > ol > li:visible').evaluateAll(nodes => nodes.map(n => n.id)),
+      ['spectrum-delay', 'spectrum-two-lines', 'spectrum-continuum']);
+    assert.ok(await steps.locator('#spectrum-two-lines #two-frequencies-delay').isVisible());
+    assert.ok(await steps.locator('#spectrum-continuum #fourier-integral').isVisible());
+    await page.locator('#two-frequencies-delay').focus();
+    await page.locator('#two-frequencies-delay').press('Home');
+    await page.locator('#two-frequencies-delay').press('ArrowRight');
+    assert.equal(await page.locator('#two-frequencies-result-angle').textContent(), '3.6°');
 
     // The formula contains a real slider and updates the main model as well.
     const phaseTerm = page.locator('#lab-fringe-terms [data-eq-control="phase"]');
@@ -86,6 +85,10 @@ try {
     await adjust('#frequency-sum-input-1', 50);
     assert.equal(await page.locator('[data-result-source="two-frequencies-result-visibility"]').textContent(), '0.50');
     await adjust('#two-frequencies-fraction', .5);
+    await adjust('#two-frequencies-delay', 50);
+    assert.ok(await page.locator('#two-frequencies [data-arrow=sum]').isHidden());
+    await adjust('#two-frequencies-delay', 100);
+    assert.ok(await page.locator('#two-frequencies [data-arrow=sum]').isVisible());
     for (const [id, setting, key, expected] of [
       ['#beat-exposure-duration', 100, 'different', '0.000'], ['#beat-exposure-duration', 50, 'different', '0.637'],
       ['#two-frequencies-delay', 50, 'visibility', '0.00'], ['#two-frequencies-delay', 100, 'visibility', '1.00'],
@@ -104,7 +107,6 @@ try {
     }
     await page.evaluate(() => {
       for (const details of document.querySelectorAll('main details')) details.open = true;
-      for (const step of document.querySelectorAll('.math-derivation li')) step.hidden = false;
     });
     const overflow = await page.locator('.math-lines .katex-html').evaluateAll(nodes => nodes
       .filter(n => n.getClientRects().length && n.scrollWidth > n.closest('.math-lines').clientWidth + 1)
@@ -113,6 +115,12 @@ try {
     assert.deepEqual(await page.locator('.eq-expression,.eq-piece').evaluateAll(nodes => nodes
       .filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 2)
       .map(n => n.closest('.annotated-equation').id)), []);
+    await page.goto(url.href + '?spectrum-steps=1#guide-spectrum');
+    assert.ok(await page.locator('#frequency-pairs').isVisible());
+    await page.goto(url.href + '?spectrum-steps=2#spectrum-steps');
+    assert.ok(await page.locator('#frequency-sum').isVisible());
+    await page.goto(url.href + '#frequency-sum');
+    assert.ok(await page.locator('#frequency-sum').isVisible());
     await context.unrouteAll({behavior:'wait'});
     await context.close();
 
@@ -120,9 +128,9 @@ try {
       const staticPage = await browser.newPage({javaScriptEnabled:false, viewport:{width, height:900}});
       await staticPage.route('https://www.youtube-nocookie.com/**', route => route.fulfill({body:''}));
       await staticPage.goto(url.href + '#guide-spectrum');
-      assert.equal(await staticPage.locator('#spectrum-steps li:visible').count(), 4);
+      assert.equal(await staticPage.locator('#spectrum-steps > ol > li:visible').count(), 3);
       assert.ok(await staticPage.locator('#spectrum-steps math').count() >= 6);
-      assert.ok(await staticPage.locator('#spectrum-steps .math-navigation').isHidden());
+      assert.ok(await staticPage.locator('#spectrum-two-lines .phasor-sum').isVisible());
       await staticPage.close();
     }
   }

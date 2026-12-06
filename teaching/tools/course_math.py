@@ -29,13 +29,8 @@ def symbol(tex, name, definition):
 
 
 def derivation(identifier, steps):
-    previous = words("Previous step", "上一步")
-    following = words("Next step", "下一步")
-    panels = "".join(f'<li><h4>{title}</h4>{formula}<p>{explanation}</p></li>'
-                     for title, formula, explanation in steps)
-    return (f'<div class="math-derivation math-card" id="{identifier}"><ol>{panels}</ol>'
-            f'<div class="math-navigation" hidden><button type="button" data-back>{previous}</button>'
-            f'<output aria-live="polite"></output><button type="button" data-next>{following}</button></div></div>')
+    panels = "".join(f'<li id="{key}"><h4>{title}</h4>{body}</li>' for key, title, body in steps)
+    return f'<div class="math-derivation math-card" id="{identifier}"><ol>{panels}</ol></div>'
 
 
 def disclosure(title, body):
@@ -52,12 +47,11 @@ def annotated(key, lhs, terms, *, end="", active=0):
         slot = f'<!--eq-input:{control}-->' if control else ""
         # The anchor also works on a static page, where every note is visible.
         brace = inline(r"\displaystyle\underbrace{" + tex + "}")
+        tail = inline(end) if end and i == len(terms) - 1 else ""
         pieces.append(f'<span class="eq-piece">{inline(operator) if operator else ""}'
                       f'<span class="eq-factor"><a href="#{note_id}" class="eq-term"{link} aria-controls="{note_id}">'
-                      f'{brace}<span class="eq-caption">{label}</span></a>{slot}</span></span>')
+                      f'{brace}<span class="eq-caption">{label}</span></a>{slot}</span>{tail}</span>')
         notes.append(f'<p id="{note_id}" class="eq-note"><strong>{label}</strong> {meaning}</p>')
-    if end:
-        pieces.append(inline(end))
     return (f'<div id="{key}" class="annotated-equation" data-initial-term="{active}">'
             f'<div class="eq-expression">{"".join(pieces)}</div>'
             f'<div class="eq-notes">{"".join(notes)}</div></div>')

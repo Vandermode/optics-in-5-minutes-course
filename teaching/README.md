@@ -81,7 +81,7 @@ Term destinations use `?term=<id>` alongside the selected concept and a normal s
 
 ## Lesson mathematics
 
-E04 is the bilingual reference lesson. Set `typeset_math=True` for a lesson in `tools/curriculum.py` to enable the components. Author inline TeX between \\( and \\) and display rows with `display()`. The helpers in `tools/course_math.py` build annotated equations, symbol disclosures and stepped derivations. Keep the TeX and symbol meanings consistent between languages. Use separate rows at natural algebraic breaks so a phone can display each step at reading size.
+E04 is the bilingual reference lesson. Set `typeset_math=True` for a lesson in `tools/curriculum.py` to enable the components. Author inline TeX between \\( and \\) and display rows with `display()`. The helpers in `tools/course_math.py` build annotated equations, symbol disclosures and continuous, ordered derivations. Keep the TeX and symbol meanings consistent between languages. Use separate rows at natural algebraic breaks so a phone can display each step at reading size.
 
 Group the algebraic factors of a complex expression with `annotated()` and `part()`. Each factor has a brace, a visible bilingual caption and a selectable physical explanation. An optional control ID binds the factor to a real experiment parameter. E04 includes editable examples for beam interference, spectral lines, angular extent, independent speckle patterns and coherent modes. The static page includes the explanations and the values for the initial example.
 

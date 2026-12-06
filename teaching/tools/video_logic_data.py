@@ -8,7 +8,7 @@ They do not require the private film-production source to build the public cours
 
 import e04_equations as eqs
 from course_math import display
-from e04_math import spectrum_steps, spectrum_width
+from e04_math import spectrum_steps
 
 
 def tr(en, zh):
@@ -129,7 +129,7 @@ GUIDES["E04"] = dict(
     ],
     bridges=[
         bridge("spectrum", 68, "How does a spectral width become a coherence length?", "光谱宽度怎么就变成了相干长度？",
-            dict(kind="math", html=spectrum_steps() + spectrum_width()), demo=True),
+            dict(kind="math", html=spectrum_steps()), demo=True),
         bridge("averaging", 34, "Do incoherent fields stop adding?", "不相干时，光场就不再相加了吗？",
             dict(kind="math", html=eqs.camera("averaging-terms") + eqs.normalized_correlation("averaging-normalization") + eqs.visibility("averaging-visibility")),
             p(r"Fields always superpose. The question is whether their cross term survives averaging over the measurement. Uncorrelated relative phases give \(\Gamma_{12}=0\) in the statistical limit, so the measured intensities add. A finite exposure can leave residual fluctuations.", r"光场始终叠加。区别在于交叉项能否在测量平均后保留。不相关的相对相位在统计极限下给出 \(\Gamma_{12}=0\)，于是测得的强度相加；有限曝光仍可能留下残余涨落。"),

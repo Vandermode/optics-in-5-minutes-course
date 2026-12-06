@@ -12,11 +12,19 @@ function initializeGuide() {
     for (const detail of explanations) detail.open = selected.has(detail.id);
   }
   const revealHash = () => {
-    const target = document.getElementById(location.hash.slice(1));
+    let target = document.getElementById(location.hash.slice(1));
+    // Older shared links saved a slide index. Open its equivalent in the continuous explanation.
+    if (target?.id === 'guide-spectrum' || target?.id === 'spectrum-steps') {
+      const oldStep = new URL(location.href).searchParams.get('spectrum-steps');
+      const destinations = ['spectrum-delay', 'frequency-pairs', 'frequency-sum', 'fourier-integral'];
+      if (oldStep !== null && /^[0-3]$/.test(oldStep)) target = document.getElementById(destinations[Number(oldStep)]);
+    }
     if (!target || !guide.contains(target)) return;
     const detail = target.closest('.video-bridge');
     if (detail) {
-      detail.open = true;
+      for (let ancestor = target.closest('details'); ancestor; ancestor = ancestor.parentElement?.closest('details')) {
+        ancestor.open = true;
+      }
       requestAnimationFrame(() => target.scrollIntoView({block: 'start'}));
     }
   };

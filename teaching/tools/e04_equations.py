@@ -146,7 +146,7 @@ def modes():
             + readout("mode-powers-result-total", w("Two-mode example · power fraction at the pixel", "双模式示例中落在像素上的功率占比"), "0.50"))
 
 
-def explorer(key, title, formula, setup, sliders, readings, *, strip=False):
+def explorer(key, title, formula, setup, sliders, readings, *, strip=False, visual=""):
     for name, label, tex, low, high, step, value, unit in sliders:
         ident = f"{key}-{name}"
         field = (f'<label class="eq-inline-slider" hidden for="{ident}"><span><span class="eq-control-name">{label}</span> {inline(tex)}</span>'
@@ -163,9 +163,11 @@ def explorer(key, title, formula, setup, sliders, readings, *, strip=False):
               f'aria-label="{w("Interference fringes with the measured pixel at the centre", "干涉条纹，测量像素位于正中央")}"></canvas></div>') if strip else ''
     heading = f'<h3>{title}</h3>' if title else ""
     classes = "math-card eq-explorer" if title else "eq-explorer"
+    instructions = f'<p class="eq-setup">{setup}</p>'
+    body = instructions + formula + visual if visual else formula + instructions + fringe
     return (f'<div class="{classes}" id="{key}" data-experiment="{key}">{heading}'
-            f'{formula}<p class="eq-setup">{setup}</p>'
-            f'{fringe}<dl class="eq-readings" aria-live="polite" aria-atomic="true">{readouts}</dl></div>')
+            f'{body}'
+            f'<dl class="eq-readings" aria-live="polite" aria-atomic="true">{readouts}</dl></div>')
 
 
 def interference_explorer():
@@ -195,6 +197,13 @@ def interference_explorer():
 
 def two_lines():
     key = "two-frequencies"
+    arrows = '<div class="phasor-sum" aria-hidden="true">' + "".join(
+        f'<span class="phasor-part"><span class="phasor-dial"><i data-arrow="{name}"></i></span>'
+        f'<span>{label}</span></span>{operator}'
+        for name, label, operator in [
+            ("first", w("First line", "第一条谱线"), "<b>+</b>"),
+            ("second", w("Second line", "第二条谱线"), "<b>=</b>"),
+            ("sum", w("Vector sum", "合成箭头"), "")]) + '</div>'
     formula = annotated("two-line-sum", r"|g^{(1)}|=\Bigl|", [
         part(r"1-p", "Reference line", "参考谱线", "Its share of the power sets the length of the reference arrow.",
              "这条谱线的功率占比决定参考箭头的长度。"),
@@ -203,12 +212,12 @@ def two_lines():
         part(r"e^{i2\pi\Delta\nu\,\tau}", "Relative rotation", "相对转角",
              "One line supplies the reference direction. The other turns relative to it at the frequency difference.",
              "取一条谱线的方向作参考，另一支箭头以两线的差频相对旋转。", control=key+"-delay")], end=r"\Bigr|")
-    return explorer(key, w("Mix two spectral lines", "混合两条谱线"), formula,
-                    w("The lines are 10 THz apart. At 50 fs their arrows point in opposite directions. Give them equal power and they cancel. At 100 fs they point the same way again.",
-                      "两条谱线相隔 10 THz。延迟为 50 fs 时，两支箭头反向，只有等长时才会完全抵消。到 100 fs 时，它们又一次同向。"),
+    return explorer(key, "", formula,
+                    w(r"The lines are 10 THz apart. Keep \(p=0.5\) and move the delay from 0 to 50 fs. The arrows turn from aligned to opposite and the visibility falls from 1 to 0. At 100 fs they line up again. Try changing the power share at 50 fs.",
+                      r"两条谱线相隔 10 THz。保持 \(p=0.5\)，把延迟从 0 拖到 50 fs。两支等长箭头从同向变成反向，可见度从 1 降到 0。到 100 fs 时，它们又同向了。也可以在 50 fs 时改变功率占比，看看能否完全抵消。"),
                     [("fraction", w("Power fraction in the second line", "第二条谱线的功率占比"), "p", 0, 1, .01, .5, ""),
                      ("delay", w("Delay", "延迟"), r"\tau", 0, 100, 1, 0, " fs")],
-                    [("angle", w("Relative angle", "相对转角"), "0°"), ("visibility", w("Fringe visibility", "条纹可见度"), "1.00")])
+                    [("angle", w("Relative angle", "相对转角"), "0°"), ("visibility", w("Fringe visibility", "条纹可见度"), "1.00")], visual=arrows)
 
 
 def uniform_strip():

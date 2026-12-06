@@ -43,39 +43,41 @@ def intro():
 
 
 def spectrum_steps():
-    steps = [
-        (w("Delay one copy of a wave", "让一份光场多走一段路"),
-         display(r"\tau=\frac{\Delta L}{c}", r"\Delta\phi=2\pi\nu\tau"),
-         w(r"A path difference \(\Delta L\) gives a delay \(\tau\), where \(c\) is the speed of light in vacuum. A frequency \(\nu\) runs through \(\nu\tau\) cycles in that time. Compare the original field with its delayed copy and this becomes their phase difference.",
-           r"真空光程差 \(\Delta L\) 对应延迟 \(\tau\)，其中 \(c\) 是真空光速。频率为 \(\nu\) 的波在这段时间里走过 \(\nu\tau\) 个周期。把原波与延迟副本比较，这就是它们相差的相位。")),
-        (w("Which pairs survive the exposure?", "哪些频率配对能留在曝光结果里？"),
-         eq.beat_pair(),
-         w(r"Write the field as a sum of waves. Multiplying by its delayed conjugate pairs each wave with every other wave. Different frequencies beat at their difference frequency and average away over many beats. Pair a frequency with itself and the beat stops. Its power \(|a_k|^2\) and its delay phase survive.",
-           r"把光场写成许多频率分量之和。乘以延迟副本的复共轭时，每个分量都会和每个分量配对。异频乘积以差频振荡，经过许多拍频周期后平均趋于零。同频分量与自身配对时，振荡消失，留下功率 \(|a_k|^2\) 和延迟带来的相位。")),
-        (w("Add one arrow per frequency band", "每个小频带贡献一支箭头"),
-         display(r"P_k\simeq\signal{S_\nu(\nu_k)}\,\delta\nu") + eq.spectrum_sum(False)
-         + symbol(r"\signal{S_\nu}", w("Power per hertz", "每赫兹的功率"),
-                  w(r"\(S_\nu(\nu_k)\) is spectral power density in watts per hertz. Multiply it by a bin width \(\delta\nu\) in hertz to get watts. This bin is one small slice of the whole spectrum.",
-                    r"\(S_\nu(\nu_k)\) 是功率谱密度，单位为瓦每赫兹。乘以小频带宽度 \(\delta\nu\)（赫兹），就得到这一段频带的功率（瓦）。这个小频带只是整个光谱的一小片。")),
-         w(r"The power in a small bin is its power density times its width. Use that power as the arrow length and the delay phase as its angle. At zero delay the arrows line up. Divide by their total length. The result, \(g^{(1)}(\tau)\), measures the field correlation with a delayed copy and equals one at zero delay.",
-           r"频带内的功率等于功率谱密度乘以这小段带宽。用功率作箭头长度，用延迟相位作方向。把矢量和除以总长度，得到原场和延迟副本之间的归一化相关 \(g^{(1)}(\tau)\)。零延迟时箭头同向，它的值恰好为一。")),
-        (w("Take the limit of narrow bins", "让每个频带越来越窄"),
-         eq.spectrum_sum(True),
-         w(r"The sum becomes an integral. Its rotating factor is the Fourier kernel. This is why the power spectrum determines the complex correlation of a stationary field. Its magnitude gives the fringe envelope for equal beams. A wider spread of frequencies gives a wider spread of angles at the same delay.",
-           r"求和变成积分。积分中随频率旋转的因子，正是傅里叶变换的核。因此，功率谱决定平稳光场的复自相关；两束光等强且偏振匹配时，其模给出条纹包络。相同延迟下，频率分布越宽，箭头的方向就越分散。")),
-    ]
-    return (paragraph("Why does a Fourier transform appear when we scan the path difference? Follow one frequency through the camera average, then put all the frequencies back together.",
-                      "扫描光程差时，为什么会出现傅里叶变换？先看一个频率在曝光平均后留下什么，再把所有频率的贡献加起来。")
-            + derivation("spectrum-steps", steps)
-            + eq.two_lines()
-            + disclosure(w("See the full frequency-pair calculation", "展开完整的频率配对推导"),
-                         display(r"U(t)=\sum_j a_j e^{i2\pi\nu_jt}",
+    frequency_pairs = disclosure(w("See the full frequency-pair calculation", "展开完整的频率配对推导"),
+                                display(r"U(t)=\sum_j a_j e^{i2\pi\nu_jt}",
                                  r"R(\tau)=\langle U(t)U^*(t-\tau)\rangle",
                                  r"=\sum_{j,k} a_j a_k^*\,e^{i2\pi\nu_k\tau}",
                                  r"\phantom{=}\quad{}\times\left\langle e^{i2\pi(\nu_j-\nu_k)t}\right\rangle_t",
                                  r"=\sum_k |a_k|^2 e^{i2\pi\nu_k\tau}", r"g^{(1)}(\tau)=R(\tau)/R(0)")
-                         + paragraph("Here the discrete frequencies are distinct and the last equality takes the long-time limit. For stationary light the spectral increments at different frequencies are uncorrelated in the ensemble average. This gives the same integral for a continuous spectrum.",
-                                     "离散例子中各频率互异，最后取长时间平均的极限。对平稳光场，不同频率的谱增量在系综平均下不相关，连续谱便得到同一个积分。")))
+                                + paragraph("Here the discrete frequencies are distinct and the last equality takes the long-time limit. For stationary light the spectral increments at different frequencies are uncorrelated in the ensemble average. This gives the same integral for a continuous spectrum.",
+                                     "离散例子中各频率互异，最后取长时间平均的极限。对平稳光场，不同频率的谱增量在系综平均下不相关，连续谱便得到同一个积分。"))
+    exposure = disclosure(w("Why does each frequency keep its own contribution?", "为什么曝光后还能逐个频率相加？"),
+                          paragraph("During a long exposure, two different frequencies beat against each other and their cross term averages away. Each frequency still interferes with its own delayed copy. The length of its arrow is set by its power.",
+                                    "不同频率之间有拍频，曝光跨过许多拍频周期后，它们的交叉项平均趋于零。每个频率仍与自身的延迟副本干涉，这一项的箭头长度由该频率的功率决定。")
+                          + eq.beat_pair() + frequency_pairs)
+    bands = disclosure(w("Write the sum for any number of lines", "把两条谱线的加法写成多条谱线的求和"),
+                       paragraph(r"Give the arrow in bin \(k\) a length equal to its share of the total power, \(P_k/P\). Its angle is the delay phase from the first step. The sum is the normalized field correlation \(g^{(1)}(\tau)\). At zero delay all arrows line up and their lengths sum to one.",
+                                 r"第 \(k\) 个频带的功率占比 \(P_k/P\) 就是它的箭头长度，方向取第一步算出的延迟相位。箭头相加得到归一化的光场相关 \(g^{(1)}(\tau)\)。零延迟时箭头同向，长度之和为一。")
+                       + display(r"P_k\simeq\signal{S_\nu(\nu_k)}\,\delta\nu") + eq.spectrum_sum(False)
+                       + symbol(r"\signal{S_\nu}", w("Power per hertz", "每赫兹的功率"),
+                                w(r"\(S_\nu(\nu_k)\) is power per hertz. Multiply by the bin width \(\delta\nu\) in hertz to get the power in that bin.",
+                                  r"\(S_\nu(\nu_k)\) 是每赫兹的功率，乘以频带宽度 \(\delta\nu\)（赫兹），就是这一频带的功率。")))
+    lead = paragraph("A wider spectrum usually makes fringes fade over a shorter path difference. To see why, track the phase of one frequency, then add a second frequency and watch the two contributions cancel.",
+                     "为什么光谱越宽，条纹往往在越短的光程差下就变淡？先看延迟如何改变一个频率的相位，再加上第二个频率，就能亲眼看到两份贡献怎样抵消。")
+    return lead + derivation("spectrum-steps", [
+        ("spectrum-delay", w("One frequency picks up a phase", "一条谱线经过延迟，相位转过多少？"),
+         paragraph(r"Let one copy of the light travel an extra distance \(\Delta L\) in vacuum. It arrives \(\tau=\Delta L/c\) later. A wave of frequency \(\nu\) goes through \(\nu\tau\) cycles in that time. Draw its contribution as an arrow that turns by the delay phase.",
+                   r"让一份光在真空中多走一段距离 \(\Delta L\)，它就晚到 \(\tau=\Delta L/c\)，其中 \(c\) 是真空光速。频率为 \(\nu\) 的波在这段时间里走过 \(\nu\tau\) 圈。用一支箭头表示这个频率的干涉贡献，它转过的角度是")
+         + display(r"\Delta\phi=2\pi\nu\tau")),
+        ("spectrum-two-lines", w("Add a second frequency. When do the arrows cancel?", "加上第二条谱线，两支箭头什么时候相消？"),
+         paragraph(r"Take the first arrow as the reference. If the lines are \(\Delta\nu\) apart, the second turns an extra \(2\pi\Delta\nu\,\tau\). Give each arrow its line's share of the power. The length of their sum, \(|g^{(1)}(\tau)|\), tells us how strongly the light correlates with its delayed copy. For two equal-power beams with matched polarization, it is the fringe visibility.",
+                   r"取第一支箭头的方向作参考。两条谱线的频差为 \(\Delta\nu\)，第二支就比第一支多转 \(2\pi\Delta\nu\,\tau\)。箭头长度取各自的功率占比。两支箭头相加后的长度记作 \(|g^{(1)}(\tau)|\)，表示光场与延迟副本的相关程度。干涉的两束光等强、偏振相同时，这个长度就是条纹可见度。")
+         + eq.two_lines() + exposure),
+        ("spectrum-continuum", w("A band of frequencies sets a coherence length", "从两条谱线推广到整个光谱，相干长度从哪里来？"),
+         paragraph(r"Now add one arrow for every narrow slice of the spectrum. Its share of the power sets its length, just as for the two lines. As the slices become finer, the sum becomes an integral. The factor \(e^{i2\pi\nu\tau}\) turns each arrow through its delay phase. For stationary light this integral gives the normalized field correlation \(g^{(1)}(\tau)\). It is the Fourier transform of the normalized power spectrum.",
+                   r"把光谱切成许多窄频带。和刚才的两条谱线一样，每个频带贡献一支箭头，它的功率占比决定箭头长度。频带越分越细，求和就变成积分。因子 \(e^{i2\pi\nu\tau}\) 把每支箭头转到延迟决定的方向。对平稳光场，这个积分给出归一化的光场相关 \(g^{(1)}(\tau)\)，也正是归一化功率谱的傅里叶变换。")
+         + bands + eq.spectrum_sum(True) + spectrum_width()),
+    ])
 
 
 def live_equation():
@@ -131,8 +133,8 @@ def theory():
 
 
 def spectrum_width():
-    return (paragraph(r"How much delay can the light tolerate? For a fixed spectral shape, doubling the frequency width \(\Delta\nu\) doubles the phase spread at any given delay. The arrows therefore reach the same cancellation at half the delay. The corresponding vacuum path difference is the coherence length.",
-                      r"光能容许多大的延迟？保持谱形不变，把频率宽度 \(\Delta\nu\) 加倍，同一延迟下的相位分散也会加倍。于是只需原来一半的延迟，箭头就会抵消到原来的程度。把这个延迟换算成真空光程差，就得到相干长度。")
+    return (paragraph(r"Keep the spectral shape fixed and choose a visibility level on the envelope, such as 1/e. Doubling the frequency width \(\Delta\nu\) doubles the phase spread at any given delay. The envelope reaches the chosen level at half the delay. The corresponding vacuum path difference, the coherence length for this level, also halves.",
+                      r"保持谱形不变，在包络上选定一个可见度，例如 1/e。把频率宽度 \(\Delta\nu\) 加倍，同一延迟下的相位分散也会加倍。于是只需原来一半的延迟，包络就降到了选定的可见度。把这个延迟换算成真空光程差，就是按这个阈值定义的相干长度，它也减半了。")
             + display(r"\tau_c\sim\frac{1}{\Delta\nu}", r"\ell_c=c\tau_c\sim\frac{c}{\Delta\nu}")
             + paragraph(r"Near \(\lambda_0=550\,\mathrm{nm}\), a wavelength bandwidth of \(30\,\mathrm{nm}\) gives the rough scale \(\lambda_0^2/\Delta\lambda\approx10\,\mathrm{\mu m}\). To assign a precise length, choose a spectral shape and an envelope level. Two sharp spectral lines can even give fringes that disappear and return.",
                         r"在 \(\lambda_0=550\,\mathrm{nm}\) 附近，波长带宽为 \(30\,\mathrm{nm}\) 时，粗略尺度为 \(\lambda_0^2/\Delta\lambda\approx10\,\mathrm{\mu m}\)。要给出精确长度，还需指定谱形和包络阈值。若光谱由两条窄线组成，条纹甚至会先消失再出现。")

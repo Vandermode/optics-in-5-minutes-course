@@ -29,10 +29,19 @@ const experiments = {
     return {base: fixed(base), cross: (cross >= 0.005 ? '+' : '') + fixed(cross),
       total: fixed(base + cross), visibility: fixed(2 * Math.sqrt(balance) * coherence / base)};
   },
-  'two-frequencies'({delay, fraction}) {
+  'two-frequencies'({delay, fraction}, card) {
     const cycles = 10 * delay * 0.001; // THz × fs
     const angle = 2 * Math.PI * cycles;
-    const visibility = Math.hypot(1 - fraction + fraction * Math.cos(angle), fraction * Math.sin(angle));
+    const x = 1 - fraction + fraction * Math.cos(angle), y = fraction * Math.sin(angle);
+    const visibility = Math.hypot(x, y);
+    for (const [name, length, rotation] of [
+      ['first', 1 - fraction, 0], ['second', fraction, angle], ['sum', visibility, Math.atan2(y, x)],
+    ]) {
+      const arrow = card.querySelector('[data-arrow="' + name + '"]');
+      arrow.style.width = (length * 45) + '%';
+      arrow.style.transform = 'rotate(' + (-rotation) + 'rad)';
+      arrow.hidden = length < 1e-10;
+    }
     return {angle: fixed(cycles * 360, 1) + '°', visibility: fixed(visibility)};
   },
   'uniform-source'({spacing}) {
